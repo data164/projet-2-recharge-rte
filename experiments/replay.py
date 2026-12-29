@@ -4,6 +4,8 @@ Publish the plan of past nights, as if each evening were today, then compare wit
 Every night of the period is kept in the result, the bad ones too.
 """
 
+import contextlib
+import io
 import json
 import sys
 import time
@@ -28,7 +30,7 @@ def replay(first: date, last: date) -> dict:
     blocked = []
     for night in nights:
         try:
-            with warehouse() as connection:
+            with warehouse() as connection, contextlib.redirect_stdout(io.StringIO()):
                 publish(connection, night, "replay")
         except Blocked as error:
             blocked.append(str(error))

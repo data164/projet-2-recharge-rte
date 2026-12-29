@@ -46,7 +46,8 @@ CREATE TABLE IF NOT EXISTS planning.sessions (
 CREATE TABLE IF NOT EXISTS planning.published_nights (
     night date PRIMARY KEY,
     mode text NOT NULL CHECK (mode IN ('live', 'replay')),
-    published_at timestamptz NOT NULL DEFAULT now()
+    published_at timestamptz NOT NULL DEFAULT now(),
+    co2_fingerprint text -- real CO2 used for the best plan. Tells whether RTE has corrected it since
 );
 
 CREATE TABLE IF NOT EXISTS planning.schedule (

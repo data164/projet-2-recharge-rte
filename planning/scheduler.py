@@ -32,7 +32,7 @@ def immediate(sessions: list[Session], slots: list[datetime], cars_at_once: int)
 def cheapest(sessions: list[Session], slots: list[datetime], co2: dict[datetime, float], cars_at_once: int) -> Schedule:
     """Each car takes the quarter-hours with the least CO2. The cars with the least choice go first.
 
-    With the forecast, this is our plan. With the real CO2, it is the best plan we could have made.
+    A simple rule, easy to explain. It is not always the best plan possible: see planning/best.py.
     """
     schedule: Schedule = {}
     used = Counter()

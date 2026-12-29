@@ -10,7 +10,6 @@ from pathlib import Path
 from ingestion import api, lake
 
 FIRST_DAY = date(2026, 1, 1)
-REAL_TIME_HISTORY = 45  # days. The API keeps about two months of real-time figures
 RECHECK = 3  # RTE still corrects the last days: ask for them again each time
 ROWS_PER_DAY = 96
 CHUNK = 14  # days per request, to stay far below the limit of 10,000 rows
@@ -31,14 +30,15 @@ def groups(days: list[date]) -> list[tuple[date, date]]:
     return result
 
 
-def real_time_days(folder: Path, today: date) -> list[date]:
-    """Missing or incomplete days, plus the last ones."""
+def real_time_days(folder: Path, after: date, today: date) -> list[date]:
+    """From the end of the corrected figures until today: missing or incomplete days, plus the last ones."""
     wanted = []
-    for age in range(REAL_TIME_HISTORY + 1):
-        day = today - timedelta(days=age)
+    day = max(after, FIRST_DAY)
+    while day <= today:
         path = lake.latest(folder, api.REAL_TIME, day)
-        if age < RECHECK or path is None or len(lake.read(path)) < ROWS_PER_DAY:
+        if (today - day).days < RECHECK or path is None or len(lake.read(path)) < ROWS_PER_DAY:
             wanted.append(day)
+        day += timedelta(days=1)
     return wanted
 
 
@@ -60,9 +60,11 @@ def corrected_days(folder: Path, last_by_nature: dict[str, datetime]) -> list[da
 def ingest(folder: Path, now: datetime) -> dict:
     """Fetch what is missing. If the API stops in the middle, the days already received are kept."""
     report = {"files": 0, "days_requested": 0}
+    corrected = api.available(api.CORRECTED)
+    end_of_corrected = max(corrected.values(), default=midnight(FIRST_DAY)).date()
     plans = [
-        (api.CORRECTED, corrected_days(folder, api.available(api.CORRECTED))),
-        (api.REAL_TIME, real_time_days(folder, now.date())),
+        (api.CORRECTED, corrected_days(folder, corrected)),
+        (api.REAL_TIME, real_time_days(folder, end_of_corrected, now.date())),
     ]
     for dataset, days in plans:
         report["days_requested"] += len(days)

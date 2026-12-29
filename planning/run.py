@@ -1,6 +1,7 @@
 """Publish the plan of a night, then compare it with reality the day after."""
 
 import csv
+import hashlib
 import os
 from datetime import date, datetime, timedelta
 
@@ -9,6 +10,7 @@ from psycopg2.extras import execute_values
 from common.clock import QUARTER, night_slots, to_paris, to_utc
 from common.settings import CONFIG, PUBLISHED
 from fleet.simulator import CARS_AT_ONCE, KWH_PER_SLOT, Session
+from planning.best import best
 from planning.scheduler import Schedule, cheapest, immediate
 from quality.gate import run_checks
 
@@ -74,31 +76,36 @@ def publish(connection, night: date, mode: str, now=None) -> str:
         save_schedule(cursor, night, "immediate", immediate(sessions, slots, CARS_AT_ONCE))
         save_schedule(cursor, night, "planned", planned)
         cursor.execute("""INSERT INTO planning.published_nights (night, mode) VALUES (%s, %s)
-                          ON CONFLICT (night) DO UPDATE SET mode = excluded.mode, published_at = now()""", (night, mode))
+                          ON CONFLICT (night) DO UPDATE SET mode = excluded.mode, published_at = now(),
+                          co2_fingerprint = NULL""", (night, mode))
         write_file(night, planned)
     return f"{night}: plan published for {len(planned)} cars ({mode})"
 
 
-def review(connection) -> tuple[list[date], list[date]]:
-    """Once the real CO2 is known, compute the best plan that was possible. Returns (compared, still incomplete).
+def review(connection) -> tuple[list[date], list[date], int]:
+    """Once the real CO2 is known, compute the best plan that was possible.
 
-    Every night is done again each time, because RTE corrects its figures.
+    Returns (nights compared, nights still incomplete, nights computed this time). RTE corrects its figures,
+    so a night is computed again when its CO2 has changed, and only then.
     """
-    compared, incomplete = [], []
+    compared, incomplete, computed = [], [], 0
     with connection.cursor() as cursor:
-        cursor.execute("SELECT night FROM planning.published_nights ORDER BY night")
-        for night, in cursor.fetchall():
+        cursor.execute("SELECT night, co2_fingerprint FROM planning.published_nights ORDER BY night")
+        for night, known_fingerprint in cursor.fetchall():
             slots = night_slots(night)
             cursor.execute("SELECT slot_utc, co2_g_per_kwh FROM marts.co2_quarter_hour WHERE slot_utc BETWEEN %s AND %s",
                            (slots[0], slots[-1]))
             real = dict(cursor.fetchall())
-            if len(real) == len(slots):
-                save_schedule(cursor, night, "perfect", cheapest(read_sessions(cursor, night), slots, real, CARS_AT_ONCE))
-                compared.append(night)
-            else:
-                cursor.execute("DELETE FROM planning.schedule WHERE night = %s AND scenario = 'perfect'", (night,))
+            if len(real) < len(slots):
                 incomplete.append(night)
-    return compared, incomplete
+                continue
+            compared.append(night)
+            fingerprint = hashlib.sha256(repr([real[slot] for slot in slots]).encode()).hexdigest()[:16]
+            if fingerprint != known_fingerprint:
+                save_schedule(cursor, night, "perfect", best(read_sessions(cursor, night), slots, real, CARS_AT_ONCE))
+                cursor.execute("UPDATE planning.published_nights SET co2_fingerprint = %s WHERE night = %s", (fingerprint, night))
+                computed += 1
+    return compared, incomplete, computed
 
 
 def nights_between(first: date, last: date) -> list[date]:

@@ -19,7 +19,7 @@ if command == "publish":
         sys.exit(f"Blocked: {error}")
 elif command == "review":
     with warehouse() as connection:
-        compared, incomplete = review(connection)
-    print(f"{len(compared)} nights compared, {len(incomplete)} waiting for the real CO2")
+        compared, incomplete, computed = review(connection)
+    print(f"{len(compared)} nights compared ({computed} computed now), {len(incomplete)} waiting for the real CO2")
 else:
     sys.exit(__doc__)

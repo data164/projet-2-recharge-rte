@@ -21,7 +21,7 @@ cars as (
         schedule.car_id,
         count(*) as slots_charged,
         sum(schedule.energy_kwh) as energy_kwh,
-        sum(schedule.energy_kwh * co2.co2_g_per_kwh) / 1000 as co2_kg
+        sum(schedule.energy_kwh * co2.co2_g_per_kwh) as co2_g
     from {{ source('planning', 'schedule') }} as schedule
     left join {{ ref('co2_quarter_hour') }} as co2 on schedule.slot_utc = co2.slot_utc
     group by schedule.night, schedule.scenario, schedule.car_id
@@ -36,7 +36,8 @@ select
     count(*) as cars,
     sum(case when cars.slots_charged >= sessions.slots_needed then 1 else 0 end) as cars_ready,
     sum(cars.energy_kwh) as energy_kwh,
-    sum(cars.co2_kg) as co2_kg
+    -- Divided as a float: PostgreSQL and Athena do not round decimal divisions the same way
+    cast(sum(cars.co2_g) as {{ double() }}) / 1000 as co2_kg
 from cars
 inner join {{ source('planning', 'sessions') }} as sessions
     on cars.night = sessions.night and cars.car_id = sessions.car_id

@@ -48,6 +48,7 @@ def replay(first: date, last: date) -> dict:
     return {
         "first": str(first), "last": str(last), "nights": len(nights), "compared": len(rows), "blocked": blocked,
         "worse_nights": sum(row["is_worse"] for row in rows),
+        "lost_kg_on_worse_nights": sum(row["planned_kg"] - row["immediate_kg"] for row in rows if row["is_worse"]),
         "energy_kwh": sum(row["energy_kwh"] for row in rows),
         "cars_ready": sum(row["cars_ready"] for row in rows), "cars": CONFIG["cars"] * len(rows),
         **{f"{case}_kg": kg for case, kg in total.items()},

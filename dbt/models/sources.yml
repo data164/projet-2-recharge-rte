@@ -2,6 +2,7 @@ version: 2
 
 sources:
   - name: raw
+    schema: "{{ target.schema if target.type == 'athena' else 'raw' }}" # one single database on Athena
     description: Loaded by python -m ingestion load. Every version of every day is kept.
     tables:
       - name: eco2mix
@@ -15,6 +16,7 @@ sources:
                   arguments:
                     values: ["Données temps réel", "Données consolidées", "Données définitives"]
   - name: planning
+    schema: "{{ target.schema if target.type == 'athena' else 'planning' }}"
     description: Written by python -m fleet and python -m planning. The cars are simulated.
     tables:
       - name: night_slots

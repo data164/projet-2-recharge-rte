@@ -5,7 +5,7 @@ select
     slots.night,
     slots.slot_utc,
     slots.local_time,
-    avg(cast(co2.co2_g_per_kwh as {{ dbt.type_float() }})) as forecast_g_per_kwh,
+    avg(cast(co2.co2_g_per_kwh as {{ double() }})) as forecast_g_per_kwh,
     count(co2.co2_g_per_kwh) as days_used
 from {{ source('planning', 'night_slots') }} as slots
 left join {{ ref('co2_quarter_hour') }} as co2

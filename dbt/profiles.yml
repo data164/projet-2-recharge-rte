@@ -1,0 +1,12 @@
+charging:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('WAREHOUSE_HOST', '127.0.0.1') }}"
+      port: "{{ env_var('WAREHOUSE_PORT', '5440') | int }}"
+      dbname: "{{ env_var('WAREHOUSE_DB', 'charging') }}"
+      user: "{{ env_var('POSTGRES_USER') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD') }}"
+      schema: public
+      threads: 4

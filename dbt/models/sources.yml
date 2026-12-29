@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Loaded by python -m ingestion load. Every version of every day is kept.
+    tables:
+      - name: eco2mix
+        description: One row per quarter-hour and per version of the raw file.
+        columns:
+          - name: slot_utc
+            data_tests: [not_null]
+          - name: nature
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ["Données temps réel", "Données consolidées", "Données définitives"]
+  - name: planning
+    description: Written by python -m fleet and python -m planning. The cars are simulated.
+    tables:
+      - name: night_slots
+      - name: sessions
+      - name: published_nights
+      - name: schedule
+        columns:
+          - name: car_id
+            data_tests: [not_null]

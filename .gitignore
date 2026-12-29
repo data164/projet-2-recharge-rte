@@ -1,0 +1,26 @@
+# Secrets: never commit credentials
+.env
+*.pem
+.aws/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Local data, can be downloaded or generated again
+data/
+
+# dbt runtime files
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+logs/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

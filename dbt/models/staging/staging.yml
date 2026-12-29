@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: stg_eco2mix
+    description: Last version of each quarter-hour, per dataset, without the false hour of March.
+    columns:
+      - name: priority
+        description: 1 final, 2 consolidated, 3 real time.
+        data_tests: [not_null]

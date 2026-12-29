@@ -1,0 +1,19 @@
+{
+  "seed": 42,
+  "cars": 200,
+  "charger_kw": 7.4,
+  "site_limit_kw": 600,
+  "need_kwh": [10, 30],
+  "arrival": ["18:00", "20:00"],
+  "departure": ["06:30", "08:00"],
+  "publish_at": "17:00",
+  "night_start": "18:00",
+  "night_end": "08:00",
+  "lookback_days": 14,
+  "quality": {
+    "min_complete_percent": 95,
+    "co2_range": [1, 300],
+    "max_age_hours": 3,
+    "min_values_per_slot": 10
+  }
+}

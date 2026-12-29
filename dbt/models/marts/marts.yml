@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: co2_quarter_hour
+    description: >
+      CO2 of the French electricity production, one row per quarter-hour. Final figures replace consolidated
+      ones, which replace real-time ones. The half-hourly values are repeated once (is_repeated).
+    columns:
+      - name: slot_utc
+        description: Start of the quarter-hour, in UTC.
+        data_tests: [unique, not_null]
+      - name: local_time
+        description: Paris time. Exists twice on the night of the change to winter time.
+        data_tests: [not_null]
+      - name: co2_g_per_kwh
+        description: Grams of CO2 per kWh produced. A missing value has no row.
+        data_tests: [not_null]
+  - name: co2_forecast
+    description: Expected CO2 for each quarter-hour of a night, average of the 14 days before at the same Paris time.
+    columns:
+      - name: slot_utc
+        data_tests: [unique, not_null]
+  - name: night_scenario
+    description: Energy and real CO2 of each night, for the three cases (immediate, planned, perfect).
+    columns:
+      - name: scenario
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [immediate, planned, perfect]
+      - name: night
+        data_tests: [not_null]
+  - name: daily_savings
+    description: CO2 avoided each night. Negative when the plan was worse than the immediate charge.
+    columns:
+      - name: night
+        data_tests: [unique, not_null]

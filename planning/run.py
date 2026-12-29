@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta
 
 from psycopg2.extras import execute_values
 
-from common.clock import QUARTER, night_slots, to_paris, to_utc
+from common.clock import QUARTER, cutoff, night_slots, to_paris, to_utc
 from common.settings import CONFIG, PUBLISHED
 from fleet.simulator import CARS_AT_ONCE, KWH_PER_SLOT, Session
 from planning.best import best
@@ -61,6 +61,8 @@ def publish(connection, night: date, mode: str, now=None) -> str:
         already = cursor.fetchone()
         if already and already[0] == "live":
             return f"{night}: already published, nothing changed"
+        if mode == "live" and now < cutoff(night):
+            raise Blocked(f"too early to publish the night of {night}, the last measures are not known yet")
         if mode == "live" and now >= to_utc(night, CONFIG["night_start"]):
             raise Blocked(f"too late to publish the night of {night}, the cars are already plugged in")
 

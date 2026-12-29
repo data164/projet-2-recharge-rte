@@ -117,6 +117,8 @@ def test_a_live_plan_is_published_once_and_on_time(folder):
     with warehouse() as connection:
         with pytest.raises(Blocked, match="too late"):
             publish(connection, WINTER, "live", now=datetime(2026, 12, 15, 17, 0))
+        with pytest.raises(Blocked, match="too early"):
+            publish(connection, WINTER, "live", now=datetime(2026, 12, 15, 15, 59))
         publish(connection, WINTER, "live", now=datetime(2026, 12, 15, 16, 5))
         assert "nothing changed" in publish(connection, WINTER, "live", now=datetime(2026, 12, 15, 16, 6))
         connection.rollback()

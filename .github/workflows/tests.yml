@@ -1,0 +1,42 @@
+name: tests
+
+on:
+  push:
+  workflow_dispatch: # manual start, from the Actions tab
+
+# The workflow only reads the code
+permissions:
+  contents: read
+
+# A new push on the same branch cancels the previous run
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: API, clock changes and planning
+            arguments: --ignore=tests/test_warehouse.py
+          - name: dbt, quality check and publication on PostgreSQL
+            arguments: tests/test_warehouse.py
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Create .env with a random password, thrown away with the machine
+        run: sed -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env.example > .env
+      - run: pip install -r requirements-dev.txt
+      - run: docker compose up -d --wait --wait-timeout 120 warehouse
+      - run: python -m pytest ${{ matrix.arguments }}
+      - if: failure()
+        run: docker compose logs --tail 100

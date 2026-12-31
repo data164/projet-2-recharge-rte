@@ -1,0 +1,40 @@
+%% Source du schéma du README. Après une modification, refaire docs/captures/architecture.png
+%% (par exemple avec https://mermaid.live, export PNG, fond blanc).
+%%{init: {"theme": "base", "themeCSS": "foreignObject { overflow: visible; }", "flowchart": {"rankSpacing": 28, "nodeSpacing": 40, "padding": 10, "wrappingWidth": 340, "subGraphTitleMargin": {"top": 6, "bottom": 20}}, "themeVariables": {"fontFamily": "Arial, sans-serif", "fontSize": "18px", "lineColor": "#475569", "primaryTextColor": "#0f172a", "edgeLabelBackground": "#ffffff"}}}%%
+flowchart TB
+    API["API éCO2mix de RTE<br/>vrai CO2, tous les quarts d'heure"]
+    API --> EVENING
+    subgraph EVENING["Lancé par Airflow à 17 h 05"]
+        direction TB
+        GET["1. Récupération<br/>fichiers bruts, puis PostgreSQL"]
+        CARS["2. Voitures simulées<br/>arrivée, départ, besoin"]
+        DBT["3. Prévision avec dbt<br/>moyenne des 14 derniers jours"]
+        QC{{"4. Contrôle qualité"}}
+        PLAN["5. Planning publié<br/>200 voitures"]
+        STOP["Publication bloquée<br/>alerte écrite<br/>dans un fichier"]
+        GET --> CARS --> DBT --> QC
+        QC -->|"bon"| PLAN
+        QC -->|"mauvais"| STOP
+    end
+    EVENING -->|"le lendemain"| MORNING
+    subgraph MORNING["Lancé par Airflow à 9 h"]
+        direction TB
+        REAL["6. Récupération<br/>du vrai CO2 de la nuit"]
+        COMPARE["7. Comparaison avec dbt<br/>CO2 évité"]
+        REAL --> COMPARE
+    end
+    MORNING -->|"export à la main"| BI["Power BI"]
+    MORNING -->|"envoi à la main"| S3["S3 + Athena<br/>mêmes modèles dbt"]
+
+    classDef source fill:#e2e8f0,stroke:#475569,color:#0f172a
+    classDef step fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+    classDef good fill:#dcfce7,stroke:#15803d,color:#0f172a
+    classDef bad fill:#fee2e2,stroke:#b91c1c,color:#0f172a
+    classDef cloud fill:#ffedd5,stroke:#c2410c,color:#0f172a
+    class API source
+    class GET,CARS,DBT,QC,REAL step
+    class PLAN,COMPARE good
+    class STOP bad
+    class S3,BI cloud
+    style EVENING fill:#f8fafc,stroke:#1d4ed8,color:#0f172a,stroke-dasharray:6 4
+    style MORNING fill:#f8fafc,stroke:#1d4ed8,color:#0f172a,stroke-dasharray:6 4

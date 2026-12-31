@@ -24,6 +24,7 @@ logs/
 .idea/
 .DS_Store
 Thumbs.db
+desktop.ini
 
 # Power BI files can contain local paths: only a screenshot is published
 *.pbix

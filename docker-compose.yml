@@ -27,7 +27,11 @@ services:
       context: .
       dockerfile: docker/airflow/Dockerfile
     restart: unless-stopped
-    command: standalone
+    # The pool must exist before the first run: a task waits forever for an unknown pool
+    command: >
+      bash -c "airflow db migrate
+      && airflow pools set warehouse 1 'One task at a time on the warehouse'
+      && exec airflow standalone"
     mem_limit: 3g
     environment:
       POSTGRES_USER: ${POSTGRES_USER}

@@ -1,10 +1,10 @@
-# Recharger 200 voitures quand l'électricité émet le moins de CO2
+# Pipeline quotidien de données énergie : recharger 200 voitures quand l'électricité émet le moins de CO2
 
 *Un pipeline quotidien, de l'API de RTE au rapport Power BI*
 
-Une voiture électrique branchée le soir se recharge tout de suite, même si l'électricité émet moins de CO2 quelques heures plus tard. Ce projet publie chaque soir un planning de recharge, puis mesure le lendemain le CO2 vraiment évité. Les données de CO2 sont réelles et viennent d'[éCO2mix](https://odre.opendatasoft.com/explore/dataset/eco2mix-national-tr/), publié par RTE. Les voitures sont simulées.
+Une voiture électrique branchée le soir se recharge tout de suite, même si l'électricité émet moins de CO2 quelques heures plus tard. Ce projet publie chaque soir un planning de recharge, puis mesure le lendemain le CO2 évité, avec les chiffres de RTE. Les données de CO2 sont réelles et viennent d'[éCO2mix](https://odre.opendatasoft.com/explore/dataset/eco2mix-national-tr/), publié par RTE. Les voitures sont simulées.
 
-En bref, sur 30 nuits, le planning évite **604 kg** de CO2, soit **12,7 %**. Il fait moins bien que la recharge immédiate pendant **9 nuits sur 30**, et ces nuits sont comptées dans le résultat.
+En bref, sur 30 nuits rejouées, le planning évite **604 kg** de CO2, soit **12,7 %**. Il fait moins bien que la recharge immédiate pendant **9 nuits sur 30**, et ces nuits sont comptées dans le résultat.
 
 Disjonova, l'entreprise de ce projet, est fictive.
 
@@ -41,7 +41,7 @@ GitHub Actions lance 40 tests à chaque push. En plus, 20 tests dbt vérifient l
 | 30 nuits, du 29/11 au 28/12/2026 | CO2 émis | CO2 évité |
 |---|---|---|
 | Recharge immédiate | 4 773,6 kg | |
-| Planning publié | 4 169,3 kg | 604,3 kg (12,7 %) |
+| Notre planning | 4 169,3 kg | 604,3 kg (12,7 %) |
 | Meilleur planning possible | 4 018,6 kg | 755,0 kg (15,8 %) |
 
 Les trois cas ont les mêmes voitures, la même énergie et la même limite de puissance. Le meilleur planning possible connaît le CO2 à l'avance et sert seulement de référence. Les 6 000 recharges sont toutes terminées avant le départ.
@@ -61,12 +61,10 @@ Dans AWS, dbt a construit les mêmes tables avec Athena. Les 219 080 valeurs com
 - J'utilise le CO2 moyen de la production française. L'effet exact de 200 voitures en plus est différent et plus difficile à connaître.
 - Un mois de décembre ne dit rien de l'été.
 - Airflow tourne sur mon PC. S'il est en veille à 17 h 05, le planning du soir n'est pas publié. C'est arrivé le 30/12/2026.
-- Au réveil du PC, les deux pipelines peuvent charger le même fichier en même temps. PostgreSQL refuse le doublon et le second essai réussit.
 
 ## Améliorations
 
 - Garder la recharge immédiate quand le gain prévu est trop faible.
-- Faire charger les fichiers par un seul pipeline à la fois.
 - Installer Airflow sur un serveur allumé en permanence.
 - Envoyer les alertes par e-mail ou par messagerie, au lieu de les écrire dans un fichier.
 

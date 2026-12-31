@@ -61,6 +61,8 @@ COMMON = {
     "catchup": False,  # a plan published after the night is useless. The missing data are fetched anyway
     "max_active_runs": 1,
     "default_args": {
+        # One place for the two pipelines: after a sleep of the PC they start together, and must not load the same file
+        "pool": "warehouse",
         "retries": 1, "retry_delay": timedelta(seconds=20), "execution_timeout": timedelta(minutes=15),
         "on_failure_callback": write_alert,
     },

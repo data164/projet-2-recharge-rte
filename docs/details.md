@@ -119,7 +119,7 @@ Un planning en direct est publié une seule fois, entre 17 h et 18 h. J'ai ajout
 
 Les alertes sont écrites dans `data/reports/alerts.jsonl`, avec leur cause.
 
-Il reste un défaut. Quand le PC sort de veille, les deux pipelines démarrent ensemble et peuvent charger le même fichier. PostgreSQL refuse le second chargement en entier, et la tâche réussit au nouvel essai. Aucune donnée n'est perdue ni doublée.
+Quand le PC sort de veille, les deux pipelines démarrent ensemble. Au début, ils pouvaient charger le même fichier en même temps, et une des deux tâches échouait avant de réussir au nouvel essai. J'ai donc mis toutes leurs tâches dans un pool Airflow à une place, créé au démarrage, pour qu'elles passent l'une après l'autre. En les lançant ensemble, `load` échouait dans 3 essais sur 3 sans le pool, et dans aucun des 2 essais avec le pool. En contrepartie, les deux passages durent un peu plus longtemps quand ils tombent en même temps.
 
 ## Faire le rapport Power BI
 

@@ -15,9 +15,9 @@ L'API est gratuite et sans compte. Elle donne 100 lignes au maximum par appel, d
 
 RTE publie trois sortes de chiffres. Le temps réel arrive tous les quarts d'heure, puis il est remplacé par des chiffres consolidés, et enfin par des chiffres définitifs. À chaque passage, le programme demande :
 
-- les jours absents ou incomplets ;
-- les trois derniers jours, que RTE corrige encore ;
-- les jours consolidés devenus définitifs.
+- les jours absents ou incomplets
+- les trois derniers jours, que RTE corrige encore
+- les jours consolidés devenus définitifs
 
 Un fichier est écrit seulement si la réponse a changé. Relancer la même journée ne crée donc aucun doublon.
 
@@ -99,10 +99,10 @@ charging_review, 9 h     fetch >> load >> real_co2 >> best_plan >> results
 
 Le contrôle qualité bloque la publication dans quatre cas :
 
-- il manque plus de 5 % des données des 14 derniers jours ;
-- une valeur sort de l'intervalle de 1 à 300 g/kWh ;
-- la dernière mesure a plus de 3 heures ;
-- un quart d'heure de la nuit a moins de 10 valeurs passées.
+- il manque plus de 5 % des données des 14 derniers jours
+- une valeur sort de l'intervalle de 1 à 300 g/kWh
+- la dernière mesure a plus de 3 heures
+- un quart d'heure de la nuit a moins de 10 valeurs passées
 
 J'ai choisi ces limites moi-même. Depuis 2012, les valeurs de RTE vont de 5 à 141 g/kWh.
 

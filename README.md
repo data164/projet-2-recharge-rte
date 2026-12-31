@@ -40,7 +40,7 @@ Voici les sept premiers passages du planning dans Airflow.
 
 ![Grille Airflow de charging_plan avec trois passages réussis et quatre échecs. Le dernier est le premier planning publié en direct](docs/captures/airflow-grille.png)
 
-Aucun passage rouge n'a publié de planning : le contrôle qualité a bloqué deux fois parce qu'il manquait des données, et une fois j'avais coupé l'API exprès. L'avant-dernier est le passage du 30/12, lancé en retard au réveil du PC : `fetch` a attendu 10 minutes avant son second essai, puis `publish` a refusé de publier avant 17 h.
+Aucun passage rouge n'a publié de planning : le contrôle qualité a bloqué deux fois parce qu'il manquait des données, et une fois l'API avait été coupée exprès pour le test. L'avant-dernier est le passage du 30/12, lancé en retard au réveil du PC : `fetch` a attendu 10 minutes avant son second essai, puis `publish` a refusé de publier avant 17 h.
 
 ## Résultats
 

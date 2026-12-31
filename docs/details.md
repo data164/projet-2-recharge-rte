@@ -139,6 +139,10 @@ python -m cloud delete --yes      # supprimer le dossier et la base de ce projet
 
 L'envoi a été fait le 30/12/2026, sur un compte AWS en plan gratuit, à Stockholm (`eu-north-1`). Il réutilise le bucket privé et le groupe Athena de mon premier projet, avec un dossier et une base séparés.
 
+Le dossier du projet contient les fichiers bruts de RTE (`raw`), les tables copiées depuis PostgreSQL (`loaded`) et les tables construites par dbt (`dbt`).
+
+![Les dossiers dbt, loaded et raw du projet dans S3](captures/s3-dossiers.png)
+
 | Table | Lignes | Valeurs comparées | Écarts |
 |---|---|---|---|
 | `co2_quarter_hour` | 34 840 | 209 040 | 0 |
@@ -147,6 +151,14 @@ L'envoi a été fait le 30/12/2026, sur un compte AWS en plan gratuit, à Stockh
 | `daily_savings` | 30 | 360 | 0 |
 
 La comparaison est exacte, sans tolérance. Pour y arriver, les divisions se font en `double`, parce que PostgreSQL et Athena n'arrondissent pas de la même façon les divisions décimales.
+
+Cette requête additionne les 30 nuits dans Athena.
+
+![Requête SQL sur la table daily_savings dans l'éditeur Athena](captures/athena-requete.png)
+
+Elle retrouve les totaux du README, avec 604,3 kg évités, en 431 ms.
+
+![Résultat de la requête avec 30 nuits, 4773.6 kg en immédiat, 4169.3 kg avec le planning et 604.3 kg évités](captures/athena-resultat.png)
 
 Les fichiers envoyés font 3,5 Mo. Les requêtes ont lu 8,5 Mo en tout, pour un coût estimé à moins de 0,01 $, pris sur les crédits. Rien n'a été facturé. Le programme s'arrête si le compte n'est pas en plan gratuit actif, et chaque requête est limitée à 10 Mo.
 

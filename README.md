@@ -36,6 +36,12 @@ Toutes les heures sont stockées en UTC, parce qu'une nuit dure 13 ou 15 heures 
 
 GitHub Actions lance 40 tests à chaque push. En plus, 20 tests dbt vérifient les données à chaque passage du matin.
 
+Voici les sept premiers passages du planning dans Airflow.
+
+![Grille Airflow de charging_plan avec trois passages réussis et quatre échecs. Le dernier est le premier planning publié en direct](docs/captures/airflow-grille.png)
+
+Aucun passage rouge n'a publié de planning : le contrôle qualité a bloqué deux fois parce qu'il manquait des données, et une fois j'avais coupé l'API exprès. L'avant-dernier est le passage du 30/12, lancé en retard au réveil du PC : `fetch` a attendu 10 minutes avant son second essai, puis `publish` a refusé de publier avant 17 h.
+
 ## Résultats
 
 | 30 nuits, du 29/11 au 28/12/2026 | CO2 émis | CO2 évité |
@@ -52,7 +58,7 @@ Les 9 mauvaises nuits ont coûté 69,3 kg, déjà déduits des 604,3 kg. Ces nui
 
 Ces 30 nuits ont été rejouées, en utilisant pour chaque soir seulement les mesures d'avant 17 h. Le premier planning en direct est sorti le 31/12/2026 à 17 h 05, en 22 secondes.
 
-Dans AWS, dbt a construit les mêmes tables avec Athena. Les 219 080 valeurs comparées sont identiques à celles de PostgreSQL. Le projet a coûté 0 €, car tout tourne en local, sauf S3 et Athena, utilisés avec les crédits du plan gratuit.
+Dans AWS, dbt a construit les mêmes tables avec Athena. Les 219 080 valeurs comparées sont identiques à celles de PostgreSQL, et les captures sont dans [docs/details.md](docs/details.md#refaire-les-calculs-avec-athena). Le projet a coûté 0 €, car tout tourne en local, sauf S3 et Athena, utilisés avec les crédits du plan gratuit.
 
 ## Limites
 

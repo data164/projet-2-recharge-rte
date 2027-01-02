@@ -56,17 +56,29 @@ Les trois cas ont les mêmes voitures, la même énergie et la même limite de p
 
 Les 9 mauvaises nuits ont coûté 69,3 kg, déjà déduits des 604,3 kg. Ces nuits-là, le CO2 du soir était presque aussi bas que celui de la nuit, et même le meilleur planning n'aurait évité que 0,2 à 1,8 kg.
 
-Ces 30 nuits ont été rejouées, en utilisant pour chaque soir seulement les mesures d'avant 17 h. Le premier planning en direct est sorti le 31/12/2026 à 17 h 05, en 22 secondes.
+Ces 30 nuits ont été rejouées, en utilisant pour chaque soir seulement les mesures d'avant 17 h.
+
+### La première nuit en direct
+
+Le premier planning en direct est sorti le 31/12/2026 à 17 h 05, en 22 secondes. Le résultat est mauvais : il a émis 4,5 kg de CO2 de plus que la recharge immédiate, soit 7,3 %. Cette nuit n'est pas comptée dans les 30 nuits rejouées.
+
+| Nuit du 31/12/2026, en direct | CO2 émis |
+|---|---|
+| Recharge immédiate | 61,9 kg |
+| Notre planning | 66,4 kg |
+| Meilleur planning possible | 61,6 kg |
+
+La prévision annonçait une nuit plus propre que le soir, comme les 14 jours d'avant. En réalité, le CO2 était déjà très bas dès 18 h, entre 13 et 15 g par kWh jusqu'à 22 h, puis un peu plus haut pendant la nuit, entre 15 et 16 g. Attendre ne servait donc à rien, et même le meilleur planning n'aurait évité que 0,3 kg. Une seule nuit ne suffit pas pour juger la méthode, et je ne l'ai pas changée.
 
 Dans AWS, dbt a construit les mêmes tables avec Athena. Les 219 080 valeurs comparées sont identiques à celles de PostgreSQL, et les captures sont dans [docs/details.md](docs/details.md#refaire-les-calculs-avec-athena). Le projet a coûté 0 €, car tout tourne en local, sauf S3 et Athena, utilisés avec les crédits du plan gratuit.
 
 ## Limites
 
 - Les voitures sont simulées, avec des habitudes très régulières.
-- Les 30 nuits sont un rejeu, avec des chiffres que RTE a pu corriger depuis. Un seul planning a été publié en direct pour l'instant.
+- Les 30 nuits sont un rejeu, avec des chiffres que RTE a pu corriger depuis. Un seul planning a été publié en direct pour l'instant, et RTE peut encore corriger les chiffres de cette nuit.
 - J'utilise le CO2 moyen de la production française. L'effet exact de 200 voitures en plus est différent et plus difficile à connaître.
 - Un mois de décembre ne dit rien de l'été.
-- Airflow tourne sur mon PC. S'il est en veille à 17 h 05, le planning du soir n'est pas publié. C'est arrivé le 30/12/2026.
+- Airflow tourne sur mon PC. S'il est en veille à 17 h 05, le planning du soir n'est pas publié. C'est arrivé le 30/12/2026 et le 01/01/2027.
 
 ## Améliorations
 

@@ -116,6 +116,20 @@ Un planning en direct est publié une seule fois, entre 17 h et 18 h. J'ai ajout
 | API revenue | passage suivant réussi |
 | 30/12/2026, PC en veille à 17 h 05 | relancé le lendemain à 15 h 39, bloqué car hors de l'horaire |
 | 31/12/2026, en direct | publié à 17 h 05 pour 200 voitures, en 22 s |
+| 01/01/2027, PC éteint à 17 h 05 | relancé après minuit, bloqué car hors de l'horaire |
+
+Le bilan de la nuit du 31/12 devait partir à 9 h. Le PC était éteint, et Airflow l'a lancé tout seul au démarrage suivant, le 02/01/2027 à 1 h 04.
+
+| Nuit du 31/12/2026, heure de Paris | CO2 prévu | CO2 réel |
+|---|---|---|
+| 18 h à 19 h | 25,3 g/kWh | 13,0 g/kWh |
+| 20 h à 21 h | 25,0 g/kWh | 14,0 g/kWh |
+| 22 h à 23 h | 22,4 g/kWh | 15,0 g/kWh |
+| 0 h à 1 h | 20,2 g/kWh | 15,3 g/kWh |
+| 3 h à 4 h | 17,9 g/kWh | 16,0 g/kWh |
+| 6 h à 7 h | 19,9 g/kWh | 15,3 g/kWh |
+
+Le planning a surtout chargé entre minuit et 7 h, alors que le début de soirée était plus propre. Il a émis 66,4 kg, contre 61,9 kg pour la recharge immédiate et 61,6 kg pour le meilleur planning possible, avec la même énergie (4 264 kWh) et 200 voitures prêtes sur 200.
 
 Les alertes sont écrites dans `data/reports/alerts.jsonl`, avec leur cause.
 
